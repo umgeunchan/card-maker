@@ -1,36 +1,58 @@
-# 🎴 3D Card Maker
+# 3D 카드 메이커
 
-**React Three Fiber**와 **Custom Shader(GLSL)**를 활용한 인터랙티브 3D 포토카드 메이커입니다.
-사용자가 원하는 이미지를 업로드하고, 다양한 홀로그램 레어도를 실시간으로 적용할 수 있습니다.
+내 사진을 올려 홀로그램 트레이딩 카드로 만들어 보는 웹 앱입니다.
+카드에 마우스를 올리면 시선을 따라 기울어지고, 레어도에 따라 빛이 반사되는 듯한 효과가 실시간으로 바뀝니다.
+React Three Fiber와 직접 작성한 GLSL 셰이더로 만들었습니다.
 
-![Project Screenshot](./public/screenshot.jpg)
+![카드 메이커 화면](docs/screenshot.png)
 
-## ✨ Key Features (주요 기능)
+## 주요 기능
 
-- **🖼️ Custom Image Upload**: 로컬 이미지를 업로드하여 카드에 즉시 적용
-- **✨ Rarity System**: 버튼 클릭으로 레어도 변경 (Normal / Hologram / Gold / Ultra Rare)
-- **🖱️ Interactive 3D Tilt**: 마우스 호버 시 시선을 따라 움직이는 3D 틸트 효과
-- **🎨 Custom GLSL Shaders**:
-  - `mix()` 함수를 활용한 텍스처 블렌딩
-  - 마우스 좌표에 반응하는 동적 홀로그램 효과
-  - 레어도별(Gold, Ultra Rare) 고유 쉐이더 로직 구현
+- **사진 업로드**: 내 컴퓨터의 이미지를 골라 카드 앞면에 바로 적용합니다.
+- **레어도 4단계**
+  | 레어도 | 효과 |
+  | --- | --- |
+  | 노말 | 원본 이미지 그대로 |
+  | 홀로그램 | 밝은 부분일수록 홀로그램 무늬가 강하게 비침 |
+  | 골드 | 금색으로 물들이고 홀로그램을 섞음 |
+  | 울트라레어 | 무지개빛 텍스처를 강하게 섞음 |
+- **3D 틸트**: 카드 위에서 마우스를 움직이면 카드가 부드럽게 기울어지고, 홀로그램 무늬도 마우스 위치를 따라 흐릅니다.
+- **PNG로 저장**: 지금 화면에 보이는 카드를 이미지 파일로 내려받습니다.
 
-## 🛠️ Tech Stack (기술 스택)
+## 실행 방법
 
-- **Core**: React, Vite
-- **3D & Graphics**: Three.js, React Three Fiber (R3F), @react-three/drei
-- **Language**: JavaScript (ES6+), GLSL (Fragment Shader)
-- **State Management**: React Hooks (useState, useRef)
-
-## 🚀 How to Run (실행 방법)
+Node.js 20.19 이상이 필요합니다.
 
 ```bash
-# 1. Repository Clone
-git clone [https://github.com/umgeunchan/card-maker.git](https://github.com/umgeunchan/card-maker.git)
-
-# 2. Install Dependencies
+git clone https://github.com/umgeunchan/card-maker.git
+cd card-maker
 npm install
-
-# 3. Run Dev Server
-npm run dev
+npm run dev        # http://localhost:5173
 ```
+
+`npm run build`로 배포용 정적 파일을 `dist/`에 만들 수 있습니다.
+
+## 구조
+
+```
+card-maker/
+├── src/
+│   ├── App.jsx      # 셰이더 머티리얼, 카드 컴포넌트(틸트), 업로드·레어도·저장 UI
+│   ├── main.jsx
+│   └── index.css
+├── public/          # 기본 카드 이미지와 홀로그램·울트라레어 텍스처
+└── docs/            # README 스크린샷
+```
+
+## 구현 메모
+
+- **셰이더 하나로 4가지 레어도**: `uRarity` 값에 따라 프래그먼트 셰이더 안에서 섞는 방식을 바꿉니다. 레어도를 바꿔도 머티리얼을 새로 만들지 않습니다.
+- **마우스를 따라 흐르는 홀로그램**: 홀로그램 텍스처의 UV 좌표를 마우스 위치만큼 밀어서, 카드를 기울일 때 반사광이 움직이는 것처럼 보이게 했습니다.
+- **부드러운 틸트**: 매 프레임 목표 각도와 현재 각도의 차이에 `delta * 5`를 곱해 따라가게 해서 프레임 속도와 관계없이 일정하게 움직입니다.
+- **저장**: WebGL 캔버스는 기본적으로 그린 뒤 버퍼를 비우기 때문에, `preserveDrawingBuffer`를 켜서 `toDataURL`로 화면을 읽을 수 있게 했습니다.
+
+## 기술 스택
+
+- React 19, Vite
+- Three.js, @react-three/fiber, @react-three/drei (`shaderMaterial`, `useTexture`)
+- GLSL

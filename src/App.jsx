@@ -136,8 +136,20 @@ export default function App() {
     const file = e.target.files[0];
     if (file) {
       const objectUrl = URL.createObjectURL(file);
+      // 이전에 올린 사진의 메모리 해제 (기본 이미지는 blob이 아님)
+      if (image.startsWith("blob:")) URL.revokeObjectURL(image);
       setImage(objectUrl);
     }
+  };
+
+  // 지금 보이는 카드를 PNG로 내려받기 (Canvas의 preserveDrawingBuffer 필요)
+  const saveCard = () => {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `card-${["normal", "holo", "gold", "ultra"][rarity]}.png`;
+    a.click();
   };
 
   return (
@@ -172,7 +184,7 @@ export default function App() {
           type="file"
           accept="image/*"
           onChange={handleImageUpload}
-          style={{ fontSize: "12px" }}
+          style={{ fontSize: "12px", color: "#333" }}
         />
         <label
           style={{
@@ -198,9 +210,12 @@ export default function App() {
             울트라레어
           </button>
         </div>
+        <button onClick={saveCard} style={{ ...btnStyle(true), marginTop: "10px" }}>
+          PNG로 저장
+        </button>
       </div>
 
-      <Canvas camera={{ position: [0, 0, 8] }}>
+      <Canvas camera={{ position: [0, 0, 8] }} gl={{ preserveDrawingBuffer: true }}>
         <ambientLight intensity={1} />
         <React.Suspense fallback={null}>
           <Card imageUrl={image} rarity={rarity} />
